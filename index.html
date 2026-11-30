@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VMware Licensing Cost Calculator | Renewtech</title>
+  <meta name="description" content="Estimate what VMware costs you after Broadcom's licensing changes, and compare it with Microsoft Hyper-V and Proxmox VE.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Maven+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="https://www.renewtech.com" aria-label="Renewtech home">
+        <img src="assets/renewtech-logo-dark.svg" alt="Renewtech" width="163" height="26">
+      </a>
+      <span class="eyebrow">Count your cores</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <h1>VMware licensing cost calculator</h1>
+        <p class="lead">Broadcom now charges for VMware per processor core, with minimums that mean smaller setups pay for cores they don’t have. Enter your servers to see what you’re billed for, and how VMware compares with Microsoft Hyper-V and Proxmox VE.</p>
+      </div>
+    </section>
+
+    <div class="wrap layout">
+      <!-- ============ INPUTS ============ -->
+      <form id="calc" class="panel inputs" novalidate>
+        <h2>Your setup</h2>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Servers (hosts)</span>
+            <input type="number" id="hosts" min="1" max="500" step="1" value="3" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Processors per server</span>
+            <input type="number" id="cpus" min="1" max="8" step="1" value="2" inputmode="numeric">
+          </label>
+          <label class="field">
+            <span>Cores per processor</span>
+            <input type="number" id="cores" min="1" max="256" step="1" value="12" inputmode="numeric">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>VMware package</span>
+          <select id="vmwareEdition">
+            <option value="vvf" selected>vSphere Foundation</option>
+            <option value="vcf">VMware Cloud Foundation</option>
+            <option value="express">vSphere Express (one 128-core pack)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Proxmox VE support level</span>
+          <select id="proxmoxLevel">
+            <option value="basic">Basic</option>
+            <option value="standard" selected>Standard</option>
+            <option value="premium">Premium</option>
+          </select>
+        </label>
+
+        <div class="field-row two">
+          <label class="field">
+            <span>Compare over</span>
+            <select id="years">
+              <option value="1">1 year</option>
+              <option value="3" selected>3 years</option>
+              <option value="5">5 years</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Show costs in</span>
+            <select id="currency">
+              <option value="GBP" selected>£ GBP</option>
+              <option value="EUR">€ EUR</option>
+              <option value="USD">$ USD</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="check">
+          <input type="checkbox" id="windowsGuests" checked>
+          <span>We run Windows Server virtual machines<small>Adds Windows Server Datacenter licences, which you need whichever platform you choose.</small></span>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="min72">
+          <span>My quote applies a 72-core minimum order<small>Reported as withdrawn, but some quotes still include it. Check yours.</small></span>
+        </label>
+
+        <details class="assumptions">
+          <summary>Edit price assumptions</summary>
+          <p class="hint">Broadcom doesn’t publish list prices, so these are estimates. Replace them with your own quote for a better answer.</p>
+          <div class="field-row two">
+            <label class="field"><span>vSphere Foundation, $ per core per year</span><input type="number" id="pVvf" min="0" step="1" value="150"></label>
+            <label class="field"><span>Cloud Foundation, $ per core per year</span><input type="number" id="pVcf" min="0" step="1" value="350"></label>
+            <label class="field"><span>vSphere Express, $ per year</span><input type="number" id="pExpress" min="0" step="1" value="9600"></label>
+            <label class="field"><span>Windows Server Datacenter, $ per 16 cores</span><input type="number" id="pWin" min="0" step="1" value="6771"></label>
+            <label class="field"><span>Proxmox Basic, € per processor per year</span><input type="number" id="pPxBasic" min="0" step="1" value="370"></label>
+            <label class="field"><span>Proxmox Standard, € per processor per year</span><input type="number" id="pPxStandard" min="0" step="1" value="550"></label>
+            <label class="field"><span>Proxmox Premium, € per processor per year</span><input type="number" id="pPxPremium" min="0" step="1" value="1100"></label>
+            <label class="field"><span>£ per $1</span><input type="number" id="fxGbp" min="0" step="0.01" value="0.76"></label>
+            <label class="field"><span>€ per $1</span><input type="number" id="fxEur" min="0" step="0.01" value="0.87"></label>
+          </div>
+        </details>
+      </form>
+
+      <!-- ============ RESULTS ============ -->
+      <section class="results" aria-live="polite">
+        <div class="panel cores-panel">
+          <h2>Cores you own vs cores VMware bills</h2>
+          <div class="core-stats">
+            <div><span class="big" id="ownedCores">0</span><span class="label">cores you own</span></div>
+            <div><span class="big accent" id="billedCores">0</span><span class="label">cores VMware bills</span></div>
+            <div><span class="big" id="paidUnused">0</span><span class="label">cores paid for but not there</span></div>
+          </div>
+          <div class="core-bar" role="img" id="coreBar" aria-label="">
+            <div class="core-bar-owned" id="coreBarOwned"></div>
+          </div>
+          <p class="core-note" id="coreNote"></p>
+        </div>
+
+        <div class="cards">
+          <article class="panel cost-card current">
+            <h3>VMware<span id="vmwareSub"></span></h3>
+            <p class="total" id="totVmware">–</p>
+            <p class="per-year" id="yrVmware"></p>
+            <p class="delta" id="noteVmware">Your current platform</p>
+          </article>
+          <article class="panel cost-card">
+            <h3>Microsoft Hyper-V</h3>
+            <p class="total" id="totHyperv">–</p>
+            <p class="per-year" id="yrHyperv"></p>
+            <p class="delta" id="deltaHyperv"></p>
+          </article>
+          <article class="panel cost-card">
+            <h3>Proxmox VE<span id="proxmoxSub"></span></h3>
+            <p class="total" id="totProxmox">–</p>
+            <p class="per-year" id="yrProxmox"></p>
+            <p class="delta" id="deltaProxmox"></p>
+          </article>
+        </div>
+
+        <div class="panel chart-panel">
+          <h2 id="chartTitle">Licence cost comparison</h2>
+          <div class="chart" id="chart"></div>
+        </div>
+
+        <div class="cta">
+          <div>
+            <h2>Moving platform, or staying put?</h2>
+            <p>Either way you’ll need the right servers. We supply tested, refurbished enterprise hardware sized to your real workloads, and we’ll buy back the servers you retire.</p>
+          </div>
+          <a class="button" href="https://www.renewtech.com/contact" id="ctaLink">Talk to our team</a>
+        </div>
+
+        <p class="disclaimer">Estimates of software licence costs only. Server hardware, backup software, migration work and training are not included. VMware rates are estimates because Broadcom does not publish list prices. Windows Server Datacenter is counted as a one-off licence purchase at list price, without Software Assurance; it is included in all three totals when Windows Server virtual machines are selected, as you need it on any platform. Proxmox VE is free to use; the figures are its optional support subscription, priced per processor. Your actual costs depend on your contract and discounts. Prices as at November 2026.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <img src="assets/renewtech-logo-white.svg" alt="Renewtech" width="140" height="22">
+      <p>Refurbished enterprise IT. Proven hardware, without the long lead times.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
