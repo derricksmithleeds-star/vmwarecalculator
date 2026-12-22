@@ -38,6 +38,7 @@
       years: parseInt($("years").value, 10) || 3,
       currency: $("currency").value,
       windows: $("windowsGuests").checked,
+      haveWin: $("haveWin").checked,
       min72: $("min72").checked,
       price: {
         vvf: num("pVvf", 150),
@@ -87,6 +88,7 @@
     var pxRate = { basic: i.price.pxBasic, standard: i.price.pxStandard, premium: i.price.pxPremium }[i.proxmoxLevel];
     var proxmoxYearlyEur = sockets * pxRate;
 
+    if (i.haveWin) windowsUsd = 0;
     var winInTotal = i.windows ? windowsUsd : 0;
 
     return {
@@ -155,7 +157,7 @@
     $("totHyperv").textContent = money(r.totalHypervUsd, i);
     $("totProxmox").textContent = money(r.totalProxmoxUsd, i);
     $("yrVmware").textContent = r.totalVmwareUsd === null ? "" : "over " + yrs;
-    $("yrHyperv").textContent = "Windows Server Datacenter, " + plural(r.winCores, "core") + " licensed";
+    $("yrHyperv").textContent = i.haveWin ? "Using Windows Server licences you already own" : "Windows Server Datacenter, " + plural(r.winCores, "core") + " licensed";
     $("yrProxmox").textContent = "over " + yrs + ", " + plural(r.sockets, "processor");
     deltaText($("deltaHyperv"), r.totalHypervUsd, r.totalVmwareUsd);
     deltaText($("deltaProxmox"), r.totalProxmoxUsd, r.totalVmwareUsd);

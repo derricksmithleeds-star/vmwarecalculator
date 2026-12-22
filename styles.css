@@ -64,17 +64,16 @@ h1, h2, h3 { font-weight: 700; line-height: 1.15; margin: 0; }
 
 /* Inputs */
 .inputs { display: grid; gap: 16px; }
-@media (min-width: 960px) { .inputs { position: sticky; top: 16px; } }
 .field-row { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); align-items: end; }
 .field-row.two { grid-template-columns: 1fr 1fr; }
 .field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
 .field span { min-height: 2.6em; display: flex; align-items: flex-end; }
 .field-row.two .field span, .inputs > .field span { min-height: 0; }
-input[type="number"], select {
+input[type="number"], input[type="text"], input[type="email"], input[type="tel"], select {
   font: inherit; font-weight: 500; font-size: 16px; color: var(--ink);
   width: 100%; padding: 10px 12px; border: 1px solid #C9CDD2; border-radius: 4px; background: var(--white);
 }
-input[type="number"]:focus, select:focus, summary:focus-visible, .button:focus-visible, input[type="checkbox"]:focus-visible {
+input:focus, select:focus, summary:focus-visible, .button:focus-visible, input[type="checkbox"]:focus-visible {
   outline: 3px solid var(--navy); outline-offset: 2px;
 }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -145,3 +144,12 @@ input[type="number"]:focus, select:focus, summary:focus-visible, .button:focus-v
 @media (prefers-reduced-motion: reduce) {
   .core-bar-owned, .chart-fill { transition: none; }
 }
+
+/* Contact gate and kit estimate */
+[hidden] { display: none !important; }
+.lead-form { display: grid; gap: 12px; max-width: 420px; }
+.lead-form .field span { min-height: 0; }
+button.button { border: 0; font: inherit; font-weight: 700; cursor: pointer; justify-self: start; }
+.test-mode { background: var(--yellow); padding: 8px 12px; border-radius: 4px; font-size: 14px; font-weight: 600; }
+.error { color: #B4232A; margin: 0; font-size: 14px; }
+.band { font-size: 18px; }

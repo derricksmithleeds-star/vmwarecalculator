@@ -9,13 +9,27 @@ A small, dependency-free web page that estimates what a business pays for VMware
 - Shows results in GBP, EUR or USD.
 - Every price is editable under **Edit price assumptions**.
 
+## Migration planner (draft, needs technical sign-off)
+
+- Visitors enter contact details before seeing any results.
+- The planner estimates kit, reuse and migration stages for Hyper-V, Proxmox VE or Nutanix AHV.
+- Sizing rules, models and price bands are in `config.js`. All are drafts. No prices are set yet.
+- **Lead capture is off** until `formEndpoint` is set in `config.js`. Until then nothing is sent or stored.
+- Add `?internal=1` to the address to show the working. This only hides it; it is not secure.
+- The repository is public, so never add cost prices or margins.
+
+How new hosts are counted: the smallest number where (1) the hosts left on VMware can run today's load while the new cluster is built, and (2) after growth, the final cluster can lose a host and keep the spare RAM set in `config.js`. New hosts are assumed to match existing ones.
+
 ## Files
 
 | File | Purpose |
 | --- | --- |
 | `index.html` | The page |
 | `styles.css` | Renewtech colours, Maven Pro font and layout |
-| `app.js` | The calculations (plain JavaScript) |
+| `app.js` | Licence cost calculations |
+| `config.js` | Sizing rules, kit list, price bands, form address |
+| `planner.js` | Kit estimate logic |
+| `leads.js` | Contact form and kit results |
 | `assets/` | Renewtech logos |
 
 ## Publish on GitHub Pages

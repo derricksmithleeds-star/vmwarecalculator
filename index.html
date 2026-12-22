@@ -91,9 +91,30 @@
         </label>
 
         <label class="check">
+          <input type="checkbox" id="haveWin">
+          <span>We already own the Windows Server Datacenter licences we need<small>Leaves their cost out of all three totals.</small></span>
+        </label>
+
+        <label class="check">
           <input type="checkbox" id="min72">
           <span>My quote applies a 72-core minimum order<small>Reported as withdrawn, but some quotes still include it. Check yours.</small></span>
         </label>
+
+        <h2>Your migration</h2>
+        <p class="hint">Used to estimate the kit you need. Rough figures are fine.</p>
+        <label class="field"><span>Moving to</span><select id="target"><option value="hyperv">Microsoft Hyper-V</option><option value="proxmox">Proxmox VE</option><option value="nutanix">Nutanix AHV</option></select></label>
+        <div class="field-row two">
+        <label class="field"><span>RAM per server (GB)</span><input type="number" id="ramPerHost" min="0" step="1"></label>
+        <label class="field"><span>RAM used by all VMs (GB)</span><input type="number" id="ramUsed" min="0" step="1"></label>
+        <label class="field"><span>Total virtual CPUs (optional)</span><input type="number" id="vcpus" min="0" step="1"></label>
+        <label class="field"><span>Yearly growth</span><select id="growth"><option value="0">None</option><option value="0.1">10%</option><option value="0.2">20%</option></select></label>
+        <label class="field"><span>Storage type</span><select id="storageType"><option value="san">SAN</option><option value="vsan">vSAN</option><option value="local">Local disks</option></select></label>
+        <label class="field"><span>SAN connection</span><select id="connection"><option value="iscsi">iSCSI</option><option value="fc">Fibre Channel</option><option value="sas">SAS</option><option value="unsure">Not sure</option></select></label>
+        <label class="field"><span>Storage used (TB)</span><input type="number" id="used" min="0" step="0.1"></label>
+        <label class="field"><span>Storage free (TB)</span><input type="number" id="free" min="0" step="0.1"></label>
+        <label class="field"><span>Network speed</span><select id="network"><option value="10">10Gb</option><option value="25">25Gb</option><option value="1">1Gb</option><option value="unsure">Not sure</option></select></label>
+        <label class="field"><span>Preferred brand</span><select id="brand"><option value="HPE">No preference</option><option value="HPE">HPE</option><option value="Dell">Dell</option><option value="Lenovo">Lenovo</option><option value="Cisco">Cisco</option><option value="NetApp">NetApp</option></select></label>
+        </div>
 
         <details class="assumptions">
           <summary>Edit price assumptions</summary>
@@ -114,6 +135,22 @@
 
       <!-- ============ RESULTS ============ -->
       <section class="results" aria-live="polite">
+        <div class="panel" id="gate">
+          <h2>Get your estimate</h2>
+          <p>Enter your setup, then tell us where to reach you. You'll see estimated licence costs, the kit you're likely to need and its price band.</p>
+          <p class="test-mode" id="testMode">Test mode: your details are not sent or stored.</p>
+          <form id="lead" class="lead-form">
+            <label class="field"><span>Name</span><input type="text" id="leadName" required autocomplete="name"></label>
+            <label class="field"><span>Work email</span><input type="email" id="leadEmail" required autocomplete="email"></label>
+            <label class="field"><span>Company</span><input type="text" id="leadCompany" required autocomplete="organization"></label>
+            <label class="field"><span>Phone (optional)</span><input type="tel" id="leadPhone" autocomplete="tel"></label>
+            <p class="hint">We'll use these details to contact you about your estimate. <span id="privacy">Privacy notice to be added.</span></p>
+            <button class="button" type="submit" id="leadButton">Show my estimate</button>
+            <p class="error" id="leadError" role="alert"></p>
+          </form>
+        </div>
+
+        <div class="results" id="resultsBody" hidden>
         <div class="panel cores-panel">
           <h2>Cores you own vs cores VMware bills</h2>
           <div class="core-stats">
@@ -153,6 +190,20 @@
           <div class="chart" id="chart"></div>
         </div>
 
+        <div class="panel">
+          <p id="kitEmpty">To see your kit estimate, fill in RAM per server, RAM used by VMs and storage used.</p>
+          <div id="kitBody" hidden>
+            <h2 id="kitTitle"></h2>
+            <ul id="kitItems"></ul>
+            <h3>What you can reuse</h3><ul id="kitReuse"></ul>
+            <h3>Migration stages</h3><ol id="kitStages"></ol>
+            <ul class="hint" id="kitNotes"></ul>
+            <p class="band">Estimated kit price: <strong id="kitBand"></strong></p>
+            <p class="hint">An early estimate to start a conversation. Our architects need to check it. Kit is not included in the licence totals above.</p>
+            <details id="working" hidden><summary>Show working (internal)</summary><ul id="workingList"></ul></details>
+          </div>
+        </div>
+
         <div class="cta">
           <div>
             <h2>Moving platform, or staying put?</h2>
@@ -161,7 +212,8 @@
           <a class="button" href="https://www.renewtech.com/contact" id="ctaLink">Talk to our team</a>
         </div>
 
-        <p class="disclaimer">Estimates of software licence costs only. Server hardware, backup software, migration work and training are not included. VMware rates are estimates because Broadcom does not publish list prices. Windows Server Datacenter is counted as a one-off licence purchase at list price, without Software Assurance; it is included in all three totals when Windows Server virtual machines are selected, as you need it on any platform. Proxmox VE is free to use; the figures are its optional support subscription, priced per processor. Your actual costs depend on your contract and discounts. Prices as at November 2026.</p>
+        <p class="disclaimer">The licence totals cover software only. Server hardware, backup software, migration work and training are not included in them. Nutanix AHV licence costs are not estimated. VMware rates are estimates because Broadcom does not publish list prices. Windows Server Datacenter is counted as a one-off licence purchase at list price, without Software Assurance; it is included in all three totals when Windows Server virtual machines are selected, as you need it on any platform. Proxmox VE is free to use; the figures are its optional support subscription, priced per processor. Your actual costs depend on your contract and discounts. Prices as at November 2026.</p>
+        </div>
       </section>
     </div>
   </main>
@@ -173,6 +225,9 @@
     </div>
   </footer>
 
+  <script src="config.js"></script>
+  <script src="planner.js"></script>
   <script src="app.js"></script>
+  <script src="leads.js"></script>
 </body>
 </html>
