@@ -167,3 +167,6 @@ fieldset.step { border: 0; margin: 0; min-width: 0; display: grid; gap: 16px; }
 .teaser h2 { font-size: clamp(24px, 4vw, 32px); margin-bottom: 8px; }
 .teaser p { margin: 0; }
 @media (max-width: 520px) { .hero .lead { font-size: 16px; margin-top: 8px; } .hero { padding: 20px 0 48px; } }
+.explain { background: var(--yellow); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0 0; font-size: 14px; }
+.explain ul { margin: 8px 0 0; padding-left: 20px; }
+.explain li { margin-bottom: 4px; }

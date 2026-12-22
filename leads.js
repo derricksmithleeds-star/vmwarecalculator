@@ -3,7 +3,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var unlocked = false;
-  var internal = /[?&]internal=1\b/.test(location.search);
+  var internal = !!window.FORCE_INTERNAL || /[?&]internal=1\b/.test(location.search);
 
   function val(id) { return $(id).value; }
   function n(id) { var v = parseFloat(val(id)); return isFinite(v) && v >= 0 ? v : 0; }
@@ -86,6 +86,7 @@
     adjust();
     if (id === "early") teaser();
     if (id === "results") renderKit();
+    if (internal) window.explainStep(id);
     if (moveFocus) {
       var h = stepEl(id).querySelector("h2");
       if (h) h.focus({ preventScroll: true });
@@ -137,5 +138,14 @@
     $("privacy").textContent = ""; $("privacy").appendChild(a);
   }
   $("calc").addEventListener("change", adjust);
+  // Team test view: pre-filled answers so the steps can be clicked through.
+  if (internal) {
+    var test = { ramPerHost: "512", ramUsed: "900", vcpus: "150", used: "20", free: "10", connection: "sas" };
+    if (!CONFIG.formEndpoint) { test.leadName = "Test User"; test.leadEmail = "test@example.com"; test.leadCompany = "Example Ltd"; test.leadPhone = "01234 567890"; }
+    Object.keys(test).forEach(function (id) { $(id).value = test[id]; });
+  }
+  ["input", "change"].forEach(function (type) {
+    $("calc").addEventListener(type, function () { if (internal) window.explainStep(current); });
+  });
   go("1", false);
 })();

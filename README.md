@@ -16,7 +16,7 @@ A small, dependency-free web page that estimates what a business pays for VMware
 - The planner estimates kit, reuse and migration stages for Hyper-V, Proxmox VE or Nutanix AHV.
 - Sizing rules, models and price bands are in `config.js`. All are drafts. No prices are set yet.
 - **Lead capture is off** until `formEndpoint` is set in `config.js`. Until then nothing is sent or stored.
-- Add `?internal=1` to the address to show the working. This only hides it; it is not secure.
+- Add `?internal=1` to the address for the team test view: pre-filled test answers and a yellow box explaining each step (`explain.js`). This only hides it; it is not secure.
 - The repository is public, so never add cost prices or margins.
 
 How new hosts are counted: the smallest number where (1) the hosts left on VMware can run today's load while the new cluster is built, and (2) after growth, the final cluster can lose a host and keep the spare RAM set in `config.js`. New hosts are assumed to match existing ones.
