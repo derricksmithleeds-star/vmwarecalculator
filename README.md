@@ -11,7 +11,8 @@ A small, dependency-free web page that estimates what a business pays for VMware
 
 ## Migration planner (draft, needs technical sign-off)
 
-- Visitors enter contact details before seeing any results.
+- One step on screen at a time: servers, VMware and licences, early result (a percentage only), workloads, storage and network, contact details, results.
+- Figures, chart and kit appear only after contact details.
 - The planner estimates kit, reuse and migration stages for Hyper-V, Proxmox VE or Nutanix AHV.
 - Sizing rules, models and price bands are in `config.js`. All are drafts. No prices are set yet.
 - **Lead capture is off** until `formEndpoint` is set in `config.js`. Until then nothing is sent or stored.

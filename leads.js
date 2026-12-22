@@ -45,18 +45,78 @@
     if (internal) list("workingList", p.working);
   }
 
-  function show() {
-    $("gate").hidden = unlocked;
-    $("resultsBody").hidden = !unlocked;
-    $("testMode").hidden = !!CONFIG.formEndpoint;
-    renderKit();
+  var ORDER = ["1", "2", "early", "3", "4", "5", "results"];
+  var LABELS = { "1": "Step 1 of 5: your servers", "2": "Step 2 of 5: VMware and licences", early: "Your early result",
+    "3": "Step 3 of 5: your workloads", "4": "Step 4 of 5: storage and network", "5": "Step 5 of 5: your details", results: "Complete" };
+  var DONE = { "1": 10, "2": 25, early: 40, "3": 55, "4": 70, "5": 85, results: 100 };
+  var current = "1";
+
+  function stepEl(id) { return document.querySelector('.step[data-step="' + id + '"]'); }
+
+  function teaser() {
+    var r = window.lastCalc;
+    var title = "Here is how your licensing looks", text = "Choose a different VMware package to compare costs: this one does not cover your number of cores.";
+    if (r && r.totalVmwareUsd) {
+      var pct = Math.round((1 - Math.min(r.totalHypervUsd, r.totalProxmoxUsd) / r.totalVmwareUsd) * 100);
+      if (pct >= 90) { title = "You could cut your licence costs significantly"; }
+      else if (pct > 0) { title = "You could pay up to " + pct + "% less for licences"; }
+      else { title = "VMware may be your lowest licence cost"; }
+      text = "Based on software licences only. Tell us about your workloads to see the full comparison and the equipment you would need.";
+    }
+    $("teaserTitle").textContent = title;
+    $("teaserText").textContent = text;
   }
+
+  // Fields that only matter for some setups.
+  function adjust() {
+    var san = val("storageType") === "san", nutanix = val("target") === "nutanix";
+    $("connection").closest(".field").hidden = !san;
+    $("free").closest(".field").hidden = !san || nutanix;
+    $("free").required = san && !nutanix;
+  }
+
+  function go(id, moveFocus) {
+    if (id === "5" && unlocked) id = "results";
+    current = id;
+    ORDER.forEach(function (s) { stepEl(s).hidden = s !== id; });
+    $("progressText").textContent = LABELS[id];
+    $("progressFill").style.width = DONE[id] + "%";
+    $("testMode").hidden = !!CONFIG.formEndpoint;
+    document.querySelector(".hero .lead").hidden = id !== "1";
+    adjust();
+    if (id === "early") teaser();
+    if (id === "results") renderKit();
+    if (moveFocus) {
+      var h = stepEl(id).querySelector("h2");
+      if (h) h.focus({ preventScroll: true });
+      $("wizard").scrollIntoView();
+    }
+  }
+
+  function valid() {
+    var fields = stepEl(current).querySelectorAll("input, select");
+    for (var k = 0; k < fields.length; k++) {
+      if (!fields[k].closest("[hidden]") && !fields[k].reportValidity()) return false;
+    }
+    return true;
+  }
+
+  function next() { if (valid()) go(ORDER[ORDER.indexOf(current) + 1], true); }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-next]"), function (b) { b.addEventListener("click", next); });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-back]"), function (b) {
+    b.addEventListener("click", function () { go(ORDER[ORDER.indexOf(current) - 1], true); });
+  });
+  $("calc").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); next(); }
+  });
+  $("editAnswers").addEventListener("click", function () { go("1", true); });
 
   $("lead").addEventListener("submit", function (e) {
     e.preventDefault();
     var form = e.target;
     if (!form.reportValidity()) return;
-    var done = function () { unlocked = true; show(); $("resultsBody").scrollIntoView({ behavior: "smooth" }); };
+    var done = function () { unlocked = true; go("results", true); };
     if (!CONFIG.formEndpoint) { done(); return; }
     var button = $("leadButton"), error = $("leadError");
     button.disabled = true; error.textContent = "";
@@ -76,7 +136,6 @@
     var a = document.createElement("a"); a.href = CONFIG.privacyUrl; a.textContent = "Read our privacy notice.";
     $("privacy").textContent = ""; $("privacy").appendChild(a);
   }
-  $("calc").addEventListener("input", renderKit);
-  $("calc").addEventListener("change", renderKit);
-  show();
+  $("calc").addEventListener("change", adjust);
+  go("1", false);
 })();

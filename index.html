@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VMware Licensing Cost Calculator | Renewtech</title>
+  <title>VMware Migration Calculator | Renewtech</title>
   <meta name="description" content="Estimate what VMware costs you after Broadcom's licensing changes, and compare it with Microsoft Hyper-V and Proxmox VE.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,33 +22,39 @@
 
   <main>
     <section class="hero">
-      <div class="wrap">
-        <h1>VMware licensing cost calculator</h1>
-        <p class="lead">Broadcom now charges for VMware per processor core, with minimums that mean smaller setups pay for cores they don’t have. Enter your servers to see what you’re billed for, and how VMware compares with Microsoft Hyper-V and Proxmox VE.</p>
+      <div class="wrap narrow">
+        <h1>VMware migration calculator</h1>
+        <p class="lead">See what you could save by leaving VMware, and the kit you would need to move in stages. It takes about three minutes.</p>
       </div>
     </section>
 
-    <div class="wrap layout">
-      <!-- ============ INPUTS ============ -->
-      <form id="calc" class="panel inputs" novalidate>
-        <h2>Your setup</h2>
+    <div class="wrap narrow wizard" id="wizard">
+      <div class="progress" id="progress"><p id="progressText"></p><div class="progress-track"><div id="progressFill"></div></div></div>
 
-        <div class="field-row">
-          <label class="field">
+      <form id="calc" novalidate>
+<fieldset class="panel step" data-step="1" hidden>
+<h2 tabindex="-1">Your servers</h2>
+<p class="intro">Tell us about the servers that run VMware today.</p>
+<div class="field-row">
+<label class="field">
             <span>Servers (hosts)</span>
-            <input type="number" id="hosts" min="1" max="500" step="1" value="3" inputmode="numeric">
+            <input required type="number" id="hosts" min="1" max="500" step="1" value="3" inputmode="numeric">
           </label>
-          <label class="field">
+<label class="field">
             <span>Processors per server</span>
-            <input type="number" id="cpus" min="1" max="8" step="1" value="2" inputmode="numeric">
+            <input required type="number" id="cpus" min="1" max="8" step="1" value="2" inputmode="numeric">
           </label>
-          <label class="field">
+<label class="field">
             <span>Cores per processor</span>
-            <input type="number" id="cores" min="1" max="256" step="1" value="12" inputmode="numeric">
+            <input required type="number" id="cores" min="1" max="256" step="1" value="12" inputmode="numeric">
           </label>
-        </div>
-
-        <label class="field">
+</div>
+<div class="nav"><span></span><button type="button" class="button" data-next>Next</button></div>
+</fieldset>
+<fieldset class="panel step" data-step="2" hidden>
+<h2 tabindex="-1">VMware and licences</h2>
+<p class="intro">This sets what you pay now and what you could pay instead.</p>
+<label class="field">
           <span>VMware package</span>
           <select id="vmwareEdition">
             <option value="vvf" selected>vSphere Foundation</option>
@@ -56,8 +62,7 @@
             <option value="express">vSphere Express (one 128-core pack)</option>
           </select>
         </label>
-
-        <label class="field">
+<label class="field">
           <span>Proxmox VE support level</span>
           <select id="proxmoxLevel">
             <option value="basic">Basic</option>
@@ -65,9 +70,8 @@
             <option value="premium">Premium</option>
           </select>
         </label>
-
-        <div class="field-row two">
-          <label class="field">
+<div class="field-row two">
+<label class="field">
             <span>Compare over</span>
             <select id="years">
               <option value="1">1 year</option>
@@ -75,7 +79,7 @@
               <option value="5">5 years</option>
             </select>
           </label>
-          <label class="field">
+<label class="field">
             <span>Show costs in</span>
             <select id="currency">
               <option value="GBP" selected>£ GBP</option>
@@ -83,40 +87,20 @@
               <option value="USD">$ USD</option>
             </select>
           </label>
-        </div>
-
-        <label class="check">
+</div>
+<label class="check">
           <input type="checkbox" id="windowsGuests" checked>
           <span>We run Windows Server virtual machines<small>Adds Windows Server Datacenter licences, which you need whichever platform you choose.</small></span>
         </label>
-
-        <label class="check">
+<label class="check">
           <input type="checkbox" id="haveWin">
           <span>We already own the Windows Server Datacenter licences we need<small>Leaves their cost out of all three totals.</small></span>
         </label>
-
-        <label class="check">
+<label class="check">
           <input type="checkbox" id="min72">
           <span>My quote applies a 72-core minimum order<small>Reported as withdrawn, but some quotes still include it. Check yours.</small></span>
         </label>
-
-        <h2>Your migration</h2>
-        <p class="hint">Used to estimate the kit you need. Rough figures are fine.</p>
-        <label class="field"><span>Moving to</span><select id="target"><option value="hyperv">Microsoft Hyper-V</option><option value="proxmox">Proxmox VE</option><option value="nutanix">Nutanix AHV</option></select></label>
-        <div class="field-row two">
-        <label class="field"><span>RAM per server (GB)</span><input type="number" id="ramPerHost" min="0" step="1"></label>
-        <label class="field"><span>RAM used by all VMs (GB)</span><input type="number" id="ramUsed" min="0" step="1"></label>
-        <label class="field"><span>Total virtual CPUs (optional)</span><input type="number" id="vcpus" min="0" step="1"></label>
-        <label class="field"><span>Yearly growth</span><select id="growth"><option value="0">None</option><option value="0.1">10%</option><option value="0.2">20%</option></select></label>
-        <label class="field"><span>Storage type</span><select id="storageType"><option value="san">SAN</option><option value="vsan">vSAN</option><option value="local">Local disks</option></select></label>
-        <label class="field"><span>SAN connection</span><select id="connection"><option value="iscsi">iSCSI</option><option value="fc">Fibre Channel</option><option value="sas">SAS</option><option value="unsure">Not sure</option></select></label>
-        <label class="field"><span>Storage used (TB)</span><input type="number" id="used" min="0" step="0.1"></label>
-        <label class="field"><span>Storage free (TB)</span><input type="number" id="free" min="0" step="0.1"></label>
-        <label class="field"><span>Network speed</span><select id="network"><option value="10">10Gb</option><option value="25">25Gb</option><option value="1">1Gb</option><option value="unsure">Not sure</option></select></label>
-        <label class="field"><span>Preferred brand</span><select id="brand"><option value="HPE">No preference</option><option value="HPE">HPE</option><option value="Dell">Dell</option><option value="Lenovo">Lenovo</option><option value="Cisco">Cisco</option><option value="NetApp">NetApp</option></select></label>
-        </div>
-
-        <details class="assumptions">
+<details class="assumptions">
           <summary>Edit price assumptions</summary>
           <p class="hint">Broadcom doesn’t publish list prices, so these are estimates. Replace them with your own quote for a better answer.</p>
           <div class="field-row two">
@@ -131,26 +115,43 @@
             <label class="field"><span>€ per $1</span><input type="number" id="fxEur" min="0" step="0.01" value="0.87"></label>
           </div>
         </details>
+<div class="nav"><button type="button" class="button secondary" data-back>Back</button><button type="button" class="button" data-next>See my early result</button></div>
+</fieldset>
+<fieldset class="panel step" data-step="3" hidden>
+<h2 tabindex="-1">Your workloads</h2>
+<p class="intro">Rough figures are fine. They size the servers you will need.</p>
+<label class="field"><span>Moving to</span><select id="target"><option value="hyperv">Microsoft Hyper-V</option><option value="proxmox">Proxmox VE</option><option value="nutanix">Nutanix AHV</option></select></label>
+<div class="field-row two">
+<label class="field"><span>RAM per server (GB)</span><input required type="number" id="ramPerHost" min="0" step="1"></label>
+<label class="field"><span>RAM used by all VMs (GB)</span><input required type="number" id="ramUsed" min="0" step="1"></label>
+</div>
+<div class="field-row two">
+<label class="field"><span>Total virtual CPUs (optional)</span><input type="number" id="vcpus" min="0" step="1"></label>
+<label class="field"><span>Yearly growth</span><select id="growth"><option value="0">None</option><option value="0.1">10%</option><option value="0.2">20%</option></select></label>
+</div>
+<div class="nav"><button type="button" class="button secondary" data-back>Back</button><button type="button" class="button" data-next>Next</button></div>
+</fieldset>
+<fieldset class="panel step" data-step="4" hidden>
+<h2 tabindex="-1">Storage, network and brand</h2>
+<p class="intro">This decides what you can reuse and what you need to add.</p>
+<div class="field-row two">
+<label class="field"><span>Storage type</span><select id="storageType"><option value="san">SAN</option><option value="vsan">vSAN</option><option value="local">Local disks</option></select></label>
+<label class="field"><span>SAN connection</span><select id="connection"><option value="iscsi">iSCSI</option><option value="fc">Fibre Channel</option><option value="sas">SAS</option><option value="unsure">Not sure</option></select></label>
+</div>
+<div class="field-row two">
+<label class="field"><span>Storage used (TB)</span><input required type="number" id="used" min="0" step="0.1"></label>
+<label class="field"><span>Storage free (TB)</span><input required type="number" id="free" min="0" step="0.1"></label>
+</div>
+<div class="field-row two">
+<label class="field"><span>Network speed</span><select id="network"><option value="10">10Gb</option><option value="25">25Gb</option><option value="1">1Gb</option><option value="unsure">Not sure</option></select></label>
+<label class="field"><span>Preferred brand</span><select id="brand"><option value="HPE">No preference</option><option value="HPE">HPE</option><option value="Dell">Dell</option><option value="Lenovo">Lenovo</option><option value="Cisco">Cisco</option><option value="NetApp">NetApp</option></select></label>
+</div>
+<div class="nav"><button type="button" class="button secondary" data-back>Back</button><button type="button" class="button" data-next>Next</button></div>
+</fieldset>
       </form>
 
-      <!-- ============ RESULTS ============ -->
-      <section class="results" aria-live="polite">
-        <div class="panel" id="gate">
-          <h2>Get your estimate</h2>
-          <p>Enter your setup, then tell us where to reach you. You'll see estimated licence costs, the kit you're likely to need and its price band.</p>
-          <p class="test-mode" id="testMode">Test mode: your details are not sent or stored.</p>
-          <form id="lead" class="lead-form">
-            <label class="field"><span>Name</span><input type="text" id="leadName" required autocomplete="name"></label>
-            <label class="field"><span>Work email</span><input type="email" id="leadEmail" required autocomplete="email"></label>
-            <label class="field"><span>Company</span><input type="text" id="leadCompany" required autocomplete="organization"></label>
-            <label class="field"><span>Phone (optional)</span><input type="tel" id="leadPhone" autocomplete="tel"></label>
-            <p class="hint">We'll use these details to contact you about your estimate. <span id="privacy">Privacy notice to be added.</span></p>
-            <button class="button" type="submit" id="leadButton">Show my estimate</button>
-            <p class="error" id="leadError" role="alert"></p>
-          </form>
-        </div>
-
-        <div class="results" id="resultsBody" hidden>
+      <section class="step results" data-step="early" hidden>
+        <div class="panel teaser"><h2 tabindex="-1" id="teaserTitle"></h2><p id="teaserText"></p></div>
         <div class="panel cores-panel">
           <h2>Cores you own vs cores VMware bills</h2>
           <div class="core-stats">
@@ -163,7 +164,27 @@
           </div>
           <p class="core-note" id="coreNote"></p>
         </div>
+        <div class="nav"><button type="button" class="button secondary" data-back>Back</button><button type="button" class="button" data-next>Plan my migration</button></div>
+      </section>
 
+      <section class="panel step" data-step="5" hidden>
+        <h2 tabindex="-1">Where can we reach you?</h2>
+        <p class="intro">Your results show licence costs compared, your costs over time and the equipment you are likely to need.</p>
+        <p class="test-mode" id="testMode">Test mode: your details are not sent or stored.</p>
+        <form id="lead" class="lead-form">
+            <label class="field"><span>Name</span><input type="text" id="leadName" required autocomplete="name"></label>
+            <label class="field"><span>Work email</span><input type="email" id="leadEmail" required autocomplete="email"></label>
+            <label class="field"><span>Company</span><input type="text" id="leadCompany" required autocomplete="organization"></label>
+            <label class="field"><span>Phone (optional)</span><input type="tel" id="leadPhone" autocomplete="tel"></label>
+            <p class="hint">We'll use these details to contact you about your estimate. <span id="privacy">Privacy notice to be added.</span></p>
+            <button class="button" type="submit" id="leadButton">Show my results</button>
+            <p class="error" id="leadError" role="alert"></p>
+          </form>
+        <div class="nav"><button type="button" class="button secondary" data-back>Back</button></div>
+      </section>
+
+      <section class="step results" data-step="results" hidden>
+        <h2 tabindex="-1">Your results</h2>
         <div class="cards">
           <article class="panel cost-card current">
             <h3>VMware<span id="vmwareSub"></span></h3>
@@ -184,12 +205,10 @@
             <p class="delta" id="deltaProxmox"></p>
           </article>
         </div>
-
         <div class="panel chart-panel">
           <h2 id="chartTitle">Licence cost comparison</h2>
           <div class="chart" id="chart"></div>
         </div>
-
         <div class="panel">
           <p id="kitEmpty">To see your kit estimate, fill in RAM per server, RAM used by VMs and storage used.</p>
           <div id="kitBody" hidden>
@@ -203,7 +222,6 @@
             <details id="working" hidden><summary>Show working (internal)</summary><ul id="workingList"></ul></details>
           </div>
         </div>
-
         <div class="cta">
           <div>
             <h2>Moving platform, or staying put?</h2>
@@ -211,9 +229,8 @@
           </div>
           <a class="button" href="https://www.renewtech.com/contact" id="ctaLink">Talk to our team</a>
         </div>
-
         <p class="disclaimer">The licence totals cover software only. Server hardware, backup software, migration work and training are not included in them. Nutanix AHV licence costs are not estimated. VMware rates are estimates because Broadcom does not publish list prices. Windows Server Datacenter is counted as a one-off licence purchase at list price, without Software Assurance; it is included in all three totals when Windows Server virtual machines are selected, as you need it on any platform. Proxmox VE is free to use; the figures are its optional support subscription, priced per processor. Your actual costs depend on your contract and discounts. Prices as at November 2026.</p>
-        </div>
+        <div class="nav"><button type="button" class="button secondary" id="editAnswers">Change my answers</button></div>
       </section>
     </div>
   </main>

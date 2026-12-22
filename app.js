@@ -125,6 +125,7 @@
     var i = readInputs();
     var r = calculate(i);
     var yrs = i.years === 1 ? "1 year" : i.years + " years";
+    window.lastCalc = r;
 
     // Cores panel
     var billed = r.vmware.billed;
