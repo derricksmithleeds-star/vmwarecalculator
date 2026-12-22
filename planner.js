@@ -35,7 +35,10 @@
     else working.push("Virtual CPUs per core with one host failed: " + (vcpuLater / ((totalHosts - 1) * coresPerHost)).toFixed(1) + " (limit " + rules.vcpuPerCore + ")");
 
     var brand = d.brand, items = [];
-    function pick(group) { return cfg.kit[group][brand] || cfg.kit[group].HPE; }
+    var LABEL = { host: "server", storage: "storage", "switch": "switches" };
+    function pick(group) {
+      return cfg.kit[group][brand] || { model: (brand === "Other" ? "Suitable" : brand) + " " + LABEL[group] + " (our team will advise)", price: null };
+    }
     function add(qty, kit, why) { if (qty > 0) items.push({ qty: qty, model: kit.model, price: kit.price, why: why }); }
 
     add(extra, pick("host"), "New host(s) so the move can happen in stages");

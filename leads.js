@@ -5,13 +5,17 @@
   var unlocked = false;
   var internal = !!window.FORCE_INTERNAL || /[?&]internal=1\b/.test(location.search);
 
-  function val(id) { return $(id).value; }
+  function val(id) {
+    if (id === "brand") { var c = document.querySelector('input[name="brand"]:checked'); return c ? c.value : "Other"; }
+    return $(id).value;
+  }
   function n(id) { var v = parseFloat(val(id)); return isFinite(v) && v >= 0 ? v : 0; }
 
   function answers() {
     var out = {};
     Array.prototype.forEach.call($("calc").elements, function (el) {
-      if (el.id) out[el.id] = el.type === "checkbox" ? el.checked : el.value;
+      if (el.type === "radio") { if (el.checked) out[el.name] = el.value; }
+      else if (el.id) out[el.id] = el.type === "checkbox" ? el.checked : el.value;
     });
     return out;
   }
@@ -143,6 +147,7 @@
     var test = { ramPerHost: "512", ramUsed: "900", vcpus: "150", used: "20", free: "10", connection: "sas" };
     if (!CONFIG.formEndpoint) { test.leadName = "Test User"; test.leadEmail = "test@example.com"; test.leadCompany = "Example Ltd"; test.leadPhone = "01234 567890"; }
     Object.keys(test).forEach(function (id) { $(id).value = test[id]; });
+    document.querySelector('input[name="brand"][value="HPE"]').checked = true;
   }
   ["input", "change"].forEach(function (type) {
     $("calc").addEventListener(type, function () { if (internal) window.explainStep(current); });

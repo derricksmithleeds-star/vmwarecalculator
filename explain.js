@@ -2,11 +2,13 @@
    Keep this in step with app.js and planner.js. */
 (function () {
   "use strict";
-  var r = CONFIG.rules, spare = Math.round(r.spareRam * 100) + "%";
+  window.explainStep = function (id) {
+    var r = CONFIG.rules, spare = Math.round(r.spareRam * 100) + "%";
   var TEXT = {
     "1": ["Why we ask: your servers set what VMware and Windows bill you for, and how much the hosts can run.",
       "Cores you own = hosts × processors per host × cores per processor.",
-      "Processors (sockets) = hosts × processors per host."],
+      "Processors (sockets) = hosts × processors per host.",
+      "Server make picks the suggested models. If the spreadsheet has no model for that make, we say our team will advise."],
     "2": ["Why we ask: this sets the licence cost of each option.",
       "VMware billed cores = sockets × the larger of 16 or cores per processor. With the 72-core tick, never below 72.",
       "VMware total = billed cores × package price per core × years. vSphere Express is instead one flat yearly price, up to 128 cores.",
@@ -29,13 +31,12 @@
       "Otherwise add one storage array, sized at least used space × growth over the period.",
       "Nutanix: local disks in every host instead of a SAN.",
       "Add two switches and one adapter per host if storage is new, or the network is 1Gb or unknown.",
-      "Brand picks the model. If we hold none for that brand and item, we show HPE."],
+      "Models come from the server make chosen in step 1."],
     "5": ["Contact details are for follow-up only. They are not used in any calculation."],
     results: ["Licence figures use the step 2 formulas. The kit uses the rules below, with your answers.",
-      "Kit price band = sum of (quantity × low price) to sum of (quantity × high price), from config.js. It shows “to be confirmed” if any price is missing."]
+      "Kit price band = sum of (quantity × low price) to sum of (quantity × high price), from the spreadsheet. It shows “to be confirmed” if any price is missing."]
   };
 
-  window.explainStep = function (id) {
     var box = document.getElementById("explain");
     box.hidden = false;
     box.innerHTML = "";
@@ -50,5 +51,6 @@
     var ul = document.createElement("ul");
     lines.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
     box.appendChild(ul);
+    if (window.SETTINGS_STATUS) { var p = document.createElement("p"); p.textContent = window.SETTINGS_STATUS; box.appendChild(p); }
   };
 })();

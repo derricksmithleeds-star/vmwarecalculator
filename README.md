@@ -14,12 +14,14 @@ A small, dependency-free web page that estimates what a business pays for VMware
 - One step on screen at a time: servers, VMware and licences, early result (a percentage only), workloads, storage and network, contact details, results.
 - Figures, chart and kit appear only after contact details.
 - The planner estimates kit, reuse and migration stages for Hyper-V, Proxmox VE or Nutanix AHV.
-- Sizing rules, models and price bands are in `config.js`. All are drafts. No prices are set yet.
+- Sizing rules, licence prices, models and price bands are read from `calculator-settings.xlsx`. All are drafts. No kit prices are set yet.
+- To change a figure, edit the spreadsheet and upload it over the old one. `config.js` and the values in `index.html` are only used if it cannot be loaded.
+- `vendor/` holds the SheetJS library (Apache 2.0) that reads the spreadsheet.
 - **Lead capture is off** until `formEndpoint` is set in `config.js`. Until then nothing is sent or stored.
 - Add `?internal=1` to the address for the team test view: pre-filled test answers and a yellow box explaining each step (`explain.js`). This only hides it; it is not secure.
 - The repository is public, so never add cost prices or margins.
 
-How new hosts are counted: the smallest number where (1) the hosts left on VMware can run today's load while the new cluster is built, and (2) after growth, the final cluster can lose a host and keep the spare RAM set in `config.js`. New hosts are assumed to match existing ones.
+How new hosts are counted: the smallest number where (1) the hosts left on VMware can run today's load while the new cluster is built, and (2) after growth, the final cluster can lose a host and keep the spare RAM set in the spreadsheet. New hosts are assumed to match existing ones.
 
 ## Files
 
@@ -28,7 +30,9 @@ How new hosts are counted: the smallest number where (1) the hosts left on VMwar
 | `index.html` | The page |
 | `styles.css` | Renewtech colours, Maven Pro font and layout |
 | `app.js` | Licence cost calculations |
-| `config.js` | Sizing rules, kit list, price bands, form address |
+| `calculator-settings.xlsx` | Rules, licence prices, kit list, formulas and a test calculator |
+| `settings.js` | Loads the spreadsheet |
+| `config.js` | Fallback figures and form address |
 | `planner.js` | Kit estimate logic |
 | `leads.js` | Contact form and kit results |
 | `assets/` | Renewtech logos |

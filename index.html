@@ -36,6 +36,7 @@
 <fieldset class="panel step" data-step="1" hidden>
 <h2 tabindex="-1">Your servers</h2>
 <p class="intro">Tell us about the servers that run VMware today.</p>
+<fieldset class="choices"><legend>What make are your servers today?</legend><label><input type="radio" name="brand" value="HPE" required><span>HPE</span></label><label><input type="radio" name="brand" value="Dell" required><span>Dell</span></label><label><input type="radio" name="brand" value="Lenovo" required><span>Lenovo</span></label><label><input type="radio" name="brand" value="Cisco" required><span>Cisco</span></label><label><input type="radio" name="brand" value="Other" required><span>Other</span></label></fieldset>
 <div class="field-row">
 <label class="field">
             <span>Servers (hosts)</span>
@@ -133,7 +134,7 @@
 <div class="nav"><button type="button" class="button secondary" data-back>Back</button><button type="button" class="button" data-next>Next</button></div>
 </fieldset>
 <fieldset class="panel step" data-step="4" hidden>
-<h2 tabindex="-1">Storage, network and brand</h2>
+<h2 tabindex="-1">Storage and network</h2>
 <p class="intro">This decides what you can reuse and what you need to add.</p>
 <div class="field-row two">
 <label class="field"><span>Storage type</span><select id="storageType"><option value="san">SAN</option><option value="vsan">vSAN</option><option value="local">Local disks</option></select></label>
@@ -145,7 +146,7 @@
 </div>
 <div class="field-row two">
 <label class="field"><span>Network speed</span><select id="network"><option value="10">10Gb</option><option value="25">25Gb</option><option value="1">1Gb</option><option value="unsure">Not sure</option></select></label>
-<label class="field"><span>Preferred brand</span><select id="brand"><option value="HPE">No preference</option><option value="HPE">HPE</option><option value="Dell">Dell</option><option value="Lenovo">Lenovo</option><option value="Cisco">Cisco</option><option value="NetApp">NetApp</option></select></label>
+
 </div>
 <div class="nav"><button type="button" class="button secondary" data-back>Back</button><button type="button" class="button" data-next>Next</button></div>
 </fieldset>
@@ -244,9 +245,11 @@
   </footer>
 
   <script src="config.js"></script>
+  <script src="vendor/xlsx.mini.min.js"></script>
   <script src="planner.js"></script>
   <script src="app.js"></script>
   <script src="explain.js"></script>
   <script src="leads.js"></script>
+  <script src="settings.js"></script>
 </body>
 </html>
